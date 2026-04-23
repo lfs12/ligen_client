@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Validar licencia mediante token</h2>
+<form method="post">
+    <div class="mb-3">
+        <label for="token" class="form-label">License Token (del webhook o del polling)</label>
+        <input type="text" class="form-control" id="token" name="token" placeholder="Ej: kP9f3...">
+    </div>
+    <button type="submit" class="btn btn-primary">Consultar</button>
+</form>
+{% endblock %}

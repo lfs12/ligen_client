@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Solicitudes enviadas</h2>
+<p class="text-muted">
+    Desde aquí puedes revisar solicitudes pendientes y forzar una consulta de estado usando el email local guardado.
+</p>
+
+{% if requests_data %}
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>ID local</th>
+                <th>ID Ligen</th>
+                <th>Cliente</th>
+                <th>Email</th>
+                <th>Estado</th>
+                <th>Creada</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests_data %}
+            <tr>
+                <td>#{{ req.id }}</td>
+                <td>{{ req.ligen_request_id or 'N/A' }}</td>
+                <td>{{ req.client_name }}</td>
+                <td><code>{{ req.email }}</code></td>
+                <td>
+                    {% if req.status == 'activated' %}
+                        <span class="badge text-bg-success">{{ req.status }}</span>
+                    {% elif req.status == 'rejected' %}
+                        <span class="badge text-bg-danger">{{ req.status }}</span>
+                    {% else %}
+                        <span class="badge text-bg-warning">{{ req.status or 'pending' }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ req.created_at }}</td>
+                <td class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('polling_page', request_id=req.id) }}">
+                        Ver polling
+                    </a>
+                    <form method="post" action="{{ url_for('refresh_sent_request', request_id=req.id) }}">
+                        <button type="submit" class="btn btn-sm btn-primary">Actualizar estado</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    Aún no hay solicitudes enviadas.
+</div>
+{% endif %}
+{% endblock %}

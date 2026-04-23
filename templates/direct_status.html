@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Resultado de validación</h2>
+<p><strong>Token consultado:</strong> <code>{{ token }}</code></p>
+<pre class="bg-light p-3">{{ status | tojson(indent=2) }}</pre>
+<a href="{{ url_for('check_status_form') }}" class="btn btn-secondary">Volver</a>
+{% endblock %}

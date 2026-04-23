@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Licencias recibidas</h2>
+{% if licenses %}
+<table class="table table-striped">
+    <thead>
+        <tr><th>ID</th><th>Cliente</th><th>Clave de licencia</th><th>Límite disp.</th><th>Expira</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+    {% for lic in licenses %}
+        <tr>
+            <td>{{ lic.id }}</td>
+            <td>{{ lic.client_name }}</td>
+            <td><code>{{ lic.license_key }}</code></td>
+            <td>{{ lic.device_limit }}</td>
+            <td>{{ lic.expires_at.strftime('%Y-%m-%d') }}</td>
+            <td>
+                <a href="{{ url_for('validate_license', license_id=lic.id) }}" class="btn btn-sm btn-primary">Validar estado</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">Aún no hay licencias activadas.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Solicitar nueva licencia</h2>
+<form method="post" action="{{ url_for('submit_request') }}">
+    <div class="mb-3">
+        <label for="clientName" class="form-label">Nombre del cliente *</label>
+        <input type="text" class="form-control" id="clientName" name="clientName" required>
+    </div>
+    <div class="mb-3">
+        <label for="email" class="form-label">Email *</label>
+        <input type="email" class="form-control" id="email" name="email" required>
+    </div>
+    <div class="mb-3">
+        <label for="company" class="form-label">Compañía</label>
+        <input type="text" class="form-control" id="company" name="company">
+    </div>
+    <div class="mb-3">
+        <label for="deviceLimit" class="form-label">Límite de dispositivos *</label>
+        <input type="number" class="form-control" id="deviceLimit" name="deviceLimit" value="1" required>
+    </div>
+    <div class="mb-3">
+        <label for="durationDays" class="form-label">Días de validez *</label>
+        <input type="number" class="form-control" id="durationDays" name="durationDays" value="365" required>
+    </div>
+    <div class="mb-3">
+        <label for="webhookUrl" class="form-label">Webhook URL (opcional)</label>
+        <input type="url" class="form-control" id="webhookUrl" name="webhookUrl" placeholder="https://...">
+        <div class="form-text">Si lo dejas vacío, la licencia se obtendrá automáticamente por polling.</div>
+    </div>
+    <div class="mb-3">
+        <label for="notes" class="form-label">Notas (opcional)</label>
+        <textarea class="form-control" id="notes" name="notes" rows="2"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+</form>
+{% endblock %}

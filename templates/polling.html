@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Solicitud enviada</h2>
+<div class="alert alert-info">
+    Solicitud ID interno: #{{ request.id }}<br>
+    ID en Ligen: {{ request.ligen_request_id }}<br>
+    Email: {{ request.email }}<br>
+    Estado actual: <strong id="statusLabel">pendiente</strong>
+</div>
+
+<div id="licenseInfo" style="display:none;" class="alert alert-success">
+    <h4>¡Licencia activada!</h4>
+    <p><strong>Clave de licencia:</strong> <code id="licenseKey"></code></p>
+    <p><strong>Token:</strong> <code id="token"></code></p>
+    <p><strong>Expira:</strong> <span id="expiresAt"></span></p>
+    <a href="{{ url_for('list_licenses') }}" class="btn btn-primary">Ver mis licencias</a>
+</div>
+
+<div id="pollingMessage" class="mb-3">
+    Esperando activación por parte del administrador... <br>
+    <span class="spinner-border spinner-border-sm" role="status"></span> Consultando cada 10 segundos.
+</div>
+<button id="checkNowBtn" class="btn btn-secondary">Revisar ahora</button>
+
+<script>
+    let pollingInterval = null;
+    let requestId = {{ request.id }};
+
+    function checkStatus() {
+        fetch(`/api/check_status/${requestId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    const debug = data.ligenUrl
+                        ? `<br><small class="text-muted">URL: ${data.ligenUrl} | requestId: ${data.ligenRequestId ?? 'N/A'} | email: ${data.emailSent ?? 'N/A'}</small>`
+                        : '';
+                    document.getElementById('pollingMessage').innerHTML = `<div class="alert alert-danger">Error: ${data.error}${debug}</div>`;
+                    return;
+                }
+                document.getElementById('statusLabel').innerText = data.status;
+                if (data.status === 'active' && data.license) {
+                    // Detener polling
+                    if (pollingInterval) clearInterval(pollingInterval);
+                    document.getElementById('pollingMessage').style.display = 'none';
+                    document.getElementById('licenseInfo').style.display = 'block';
+                    document.getElementById('licenseKey').innerText = data.license.licenseKey;
+                    document.getElementById('token').innerText = data.license.token;
+                    document.getElementById('expiresAt').innerText = data.license.expiresAt;
+                    if (data.just_stored) {
+                        // Opcional: mostrar mensaje adicional
+                    }
+                } else if (data.status === 'rejected') {
+                    if (pollingInterval) clearInterval(pollingInterval);
+                    document.getElementById('pollingMessage').innerHTML = '<div class="alert alert-danger">La solicitud fue rechazada.</div>';
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('pollingMessage').innerHTML = `<div class="alert alert-warning">Error al consultar: ${err.message}</div>`;
+            });
+    }
+
+    // Iniciar polling cada 10 segundos
+    pollingInterval = setInterval(checkStatus, 10000);
+    checkStatus();  // primera consulta inmediata
+
+    document.getElementById('checkNowBtn').addEventListener('click', function() {
+        checkStatus();
+    });
+</script>
+{% endblock %}

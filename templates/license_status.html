@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Estado de licencia</h2>
+<p><strong>Cliente:</strong> {{ license.client_name }} ({{ license.email }})</p>
+<p><strong>Clave:</strong> <code>{{ license.license_key }}</code></p>
+<p><strong>Token interno:</strong> <code class="small">{{ license.token[:20] }}...</code></p>
+<hr>
+<h3>Respuesta de Ligen</h3>
+<pre class="bg-light p-3">{{ status | tojson(indent=2) }}</pre>
+<p><strong>¿Válida?</strong> {% if status.valid %} ✅ Sí {% else %} ❌ No {% endif %}</p>
+<p><strong>Estado:</strong> {{ status.status }}</p>
+<p><strong>Dispositivos usados:</strong> {{ status.devicesUsed }} / {{ status.deviceLimit }}</p>
+<p><strong>Expira:</strong> {{ status.expiresAt }}</p>
+<hr>
+<h3>Vincular dispositivo</h3>
+<form method="post" action="{{ url_for('bind_device', license_id=license.id) }}" class="row g-3">
+    <div class="col-md-6">
+        <label for="deviceId" class="form-label">Device ID</label>
+        <input type="text" class="form-control" id="deviceId" name="deviceId" placeholder="uuid-del-dispositivo" required>
+    </div>
+    <div class="col-md-6">
+        <label for="label" class="form-label">Etiqueta (opcional)</label>
+        <input type="text" class="form-control" id="label" name="label" placeholder="Laptop de Ana">
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Vincular en Ligen</button>
+    </div>
+</form>
+<a href="{{ url_for('list_licenses') }}" class="btn btn-secondary">Volver</a>
+{% endblock %}
